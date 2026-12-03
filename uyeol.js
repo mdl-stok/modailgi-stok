@@ -15,6 +15,20 @@ var k = kutu(), l = k && document.querySelector('label.newSocialChkSozlesmeTrans
 if (l && l.textContent.trim()) { l.innerHTML = k.m; l.querySelectorAll('b').forEach(function (b) { b.style.fontWeight = '700'; }); clearInterval(t); }
 else if (++n > 50) clearInterval(t);
 }, 200);
+// Do\u011fum tarihi: \u00fcst\u00fcne ba\u015fl\u0131k, "G\u00fcn/Ay/Y\u0131l" k\u0131sa adlar; telefonda \u00fc\u00e7 kutu yan yana (Ticimax alt alta diziyor).
+var st = document.createElement('style');
+st.textContent = '.duo-dg-b{font-family:inherit;font-size:14px;font-weight:600;color:#15284b;margin:6px 0 8px 2px;letter-spacing:.01em}.duo-dg-b small{font-weight:400;font-size:12px;opacity:.65;margin-left:6px}' +
+'@media (max-width:767px){.dogumGunuRow{grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:8px!important}.dogumGunuRow .newUserWrapper{min-width:0}.dogumGunuRow select{padding-left:12px!important;padding-right:22px!important;background-position:right 6px center!important}.dogumGunuRow .placeholderLabel{left:12px!important}}';
+document.head.appendChild(st);
+var m = 0, d = setInterval(function () {
+var row = document.querySelector('.dogumGunuRow'), sl = row && row.querySelectorAll('select');
+if (row && sl.length === 3 && sl[2].options.length > 1) {
+clearInterval(d);
+if (!row.previousElementSibling || row.previousElementSibling.className !== 'duo-dg-b') { var b = document.createElement('div'); b.className = 'duo-dg-b'; b.innerHTML = 'Do\u011fum Tarihiniz<small>(iste\u011fe ba\u011fl\u0131)</small>'; row.parentNode.insertBefore(b, row); }
+var lb = row.querySelectorAll('.placeholderLabel');
+['G\u00fcn', 'Ay', 'Y\u0131l'].forEach(function (x, i) { if (sl[i].options[0]) sl[i].options[0].textContent = x; if (lb[i]) lb[i].textContent = x; });
+} else if (++m > 50) clearInterval(d);
+}, 200);
 document.addEventListener('click', function (e) {
 if (!e.target.closest || !e.target.closest('#btnSave')) return;
 var cb = (kutu() || {}).c, p = tel((document.getElementById('txtCepTelefon') || {}).value);
@@ -31,7 +45,9 @@ var io = window.insider_object, I = window.Insider;
 // Insider \u00e7erez onay\u0131ndan sonra y\u00fcklenir: 2 dk bekle; olmazsa anahtar kal\u0131r, 15 dk i\u00e7inde sonraki sayfada yeniden dener.
 if (!io || !I || !I.eventManager) { if (++deneme > 480) clearInterval(s); return; }
 clearInterval(s);
-io.user = io.user || {};
+// Yaln\u0131z \u00fcyelik ger\u00e7ekten tamamland\u0131ysa (Ticimax oturumu a\u00e7t\u0131: insider_object.user'da e-posta/uuid var) g\u00f6nder.
+// Kay\u0131t ba\u015far\u0131s\u0131z olduysa (\u00f6r. e-posta zaten kay\u0131tl\u0131) misafire izin yaz\u0131lmaz; anahtar 15 dk sonra d\u00fc\u015fer.
+if (!io.user || !(io.user.email || io.user.uuid)) return;
 if (!io.user.phone_number) io.user.phone_number = k.p;
 io.user.gdpr_optin = true; io.user.whatsapp_optin = true;
 try { I.eventManager.dispatch('init-manager:re-initialize'); } catch (x) {}
