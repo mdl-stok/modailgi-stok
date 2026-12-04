@@ -1,12 +1,25 @@
 (function () {
 if (window.__duoWa) return; window.__duoWa = 1;
-var ANAHTAR = 'duo_wa_izin', SURE = 15 * 60 * 1000;
+var ANAHTAR = 'duo_wa_izin', SURE = 2 * 60 * 60 * 1000;
 var KIP = [
 ['cbIletisimIzin', 'Kampanya, duyuru ve bilgilendirmelerden e-posta, <b>SMS</b> ve <b>WhatsApp</b> ile haberdar olmak istiyorum.'],
 ['cbSmsIzin', 'Kampanya, duyuru ve bilgilendirmelerden <b>SMS</b> ve <b>WhatsApp</b> ile haberdar olmak istiyorum.']];
 function kutu() { for (var i = 0; i < KIP.length; i++) { var c = document.getElementById(KIP[i][0]); if (c) return { c: c, m: KIP[i][1], id: KIP[i][0] }; } return null; }
 
 function tel(v) { var d = String(v || '').replace(/\D/g, '').slice(-10); return /^5\d{9}$/.test(d) ? '+90' + d : ''; }
+function oku() { var k; try { k = JSON.parse(sessionStorage.getItem(ANAHTAR) || 'null'); } catch (x) {} return k && Date.now() - k.z <= SURE ? k : null; }
+function sil() { try { sessionStorage.removeItem(ANAHTAR); } catch (x) {} }
+// Insider'a izin yaz. ek: kimlik alanlar\u0131 (yaln\u0131z bo\u015fsa doldurulur). Ba\u015far\u0131l\u0131ysa true.
+function gonder(k, ek) {
+var io = window.insider_object, I = window.Insider;
+if (!io || !I || !I.eventManager) return false;
+io.user = io.user || {};
+for (var a in ek) if (ek[a] && !io.user[a]) io.user[a] = ek[a];
+if (!io.user.phone_number) io.user.phone_number = k.p;
+io.user.gdpr_optin = true; io.user.whatsapp_optin = true;
+try { I.eventManager.dispatch('init-manager:re-initialize'); } catch (x) { return false; }
+return true;
+}
 
 // 1\u20132: \u00dcye ol sayfas\u0131
 if (/^\/uyeol/i.test(location.pathname)) {
@@ -16,6 +29,7 @@ if (l && l.textContent.trim()) { l.innerHTML = k.m; l.querySelectorAll('b').forE
 else if (++n > 50) clearInterval(t);
 }, 200);
 // Do\u011fum tarihi: \u00fcst\u00fcne ba\u015fl\u0131k, "G\u00fcn/Ay/Y\u0131l" k\u0131sa adlar; telefonda \u00fc\u00e7 kutu yan yana (Ticimax alt alta diziyor).
+// Alan formdan kald\u0131r\u0131l\u0131rsa 10 sn arar, bulamazsa sessizce durur.
 var st = document.createElement('style');
 st.textContent = '.duo-dg-b{font-family:inherit;font-size:14px;font-weight:600;color:#15284b;margin:6px 0 8px 2px;letter-spacing:.01em}.duo-dg-b small{font-weight:400;font-size:12px;opacity:.65;margin-left:6px}' +
 '@media (max-width:767px){.dogumGunuRow{grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:8px!important}.dogumGunuRow .newUserWrapper{min-width:0}.dogumGunuRow select{padding-left:12px!important;padding-right:22px!important;background-position:right 6px center!important}.dogumGunuRow .placeholderLabel{left:12px!important}}';
@@ -34,23 +48,41 @@ if (!e.target.closest || !e.target.closest('#btnSave')) return;
 var cb = (kutu() || {}).c, p = tel((document.getElementById('txtCepTelefon') || {}).value);
 try { if (cb && cb.checked && p) sessionStorage.setItem(ANAHTAR, JSON.stringify({ p: p, z: Date.now() })); else sessionStorage.removeItem(ANAHTAR); } catch (x) {}
 }, true);
+// 2b: kay\u0131t iste\u011finin yan\u0131t\u0131n\u0131 dinle. Dinleyici send() i\u00e7inde eklenir; Ticimax'in onreadystatechange'i
+// send()'den sonra atand\u0131\u011f\u0131 i\u00e7in bizimki \u00f6nce \u00e7al\u0131\u015f\u0131r (y\u00f6nlendirmeden \u00f6nce).
+var X = window.XMLHttpRequest && XMLHttpRequest.prototype;
+if (X && !X.__duoWa) {
+X.__duoWa = 1;
+var acik = X.open, gnd = X.send;
+X.open = function (yon, url) { this.__duoKayit = /\/api\/member\/SaveMemberAndLogin/i.test(String(url || '')); return acik.apply(this, arguments); };
+X.send = function () {
+var r = this;
+if (r.__duoKayit) r.addEventListener('readystatechange', function () {
+if (r.readyState !== 4 || r.status !== 200) return;
+var k = oku(); if (!k) return;
+var y; try { y = JSON.parse(r.responseText); } catch (x) { return; }
+if (!y || y.isError) return;
+var ep = ((document.getElementById('txtMailAdres') || {}).value || '').trim().toLowerCase();
+var id = y.memberId || y.MemberId || y.uyeId || y.UyeID || '';
+gonder(k, { email: ep, uuid: id ? String(id) : '' }); // anahtar silinmez: y\u00f6nlendirme iste\u011fi keserse yedek yol (3) tekrar g\u00f6nderir, iki kez yazmak zarars\u0131z
+});
+return gnd.apply(this, arguments);
+};
+}
 return;
 }
 
-// 3: \u00dcyelik sonras\u0131 ilk sayfa
-var k; try { k = JSON.parse(sessionStorage.getItem(ANAHTAR) || 'null'); } catch (x) {}
-if (!k || Date.now() - k.z > SURE) { try { sessionStorage.removeItem(ANAHTAR); } catch (x) {} return; }
+// 3: \u00dcyelik sonras\u0131 ilk sayfa (yedek yol)
+var k = oku();
+if (!k) { sil(); return; }
 var deneme = 0, s = setInterval(function () {
 var io = window.insider_object, I = window.Insider;
-// Insider \u00e7erez onay\u0131ndan sonra y\u00fcklenir: 2 dk bekle; olmazsa anahtar kal\u0131r, 15 dk i\u00e7inde sonraki sayfada yeniden dener.
+// Insider \u00e7erez onay\u0131ndan sonra y\u00fcklenir: 2 dk bekle; olmazsa anahtar kal\u0131r, s\u00fcre i\u00e7inde sonraki sayfada yeniden dener.
 if (!io || !I || !I.eventManager) { if (++deneme > 480) clearInterval(s); return; }
 clearInterval(s);
 // Yaln\u0131z \u00fcyelik ger\u00e7ekten tamamland\u0131ysa (Ticimax oturumu a\u00e7t\u0131: insider_object.user'da e-posta/uuid var) g\u00f6nder.
-// Kay\u0131t ba\u015far\u0131s\u0131z olduysa (\u00f6r. e-posta zaten kay\u0131tl\u0131) misafire izin yaz\u0131lmaz; anahtar 15 dk sonra d\u00fc\u015fer.
+// Kay\u0131t ba\u015far\u0131s\u0131z olduysa (\u00f6r. e-posta zaten kay\u0131tl\u0131) misafire izin yaz\u0131lmaz; anahtar s\u00fcre dolunca d\u00fc\u015fer.
 if (!io.user || !(io.user.email || io.user.uuid)) return;
-if (!io.user.phone_number) io.user.phone_number = k.p;
-io.user.gdpr_optin = true; io.user.whatsapp_optin = true;
-try { I.eventManager.dispatch('init-manager:re-initialize'); } catch (x) {}
-try { sessionStorage.removeItem(ANAHTAR); } catch (x) {}
+if (gonder(k, {})) sil();
 }, 250);
 })();
