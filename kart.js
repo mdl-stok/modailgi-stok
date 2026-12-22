@@ -12,7 +12,7 @@ new MutationObserver(g).observe(b, { attributes: true, attributeFilter: ['class'
 (function () {
 if (window.__dki) return; window.__dki = 1;
 function duoEv(n) { try { if (window.gtag) window.gtag('event', n); } catch (e) { } } // \u00f6l\u00e7\u00fcm: GA4'e yaln\u0131z olay ad\u0131 gider (ki\u015fisel veri yok); panel \u203a Site eklentileri
-try { window.addEventListener('error', function hataDinle(e) { if (/mdl-stok\.github\.io/.test((e && e.filename) || '')) { duoEv('duo_eklenti_hata'); window.removeEventListener('error', hataDinle); } }); } catch (e) { } // eklenti hatas\u0131: sayfa ba\u015f\u0131na bir kez
+try { window.addEventListener('error', function hataDinle(e) { var d = /mdl-stok\.github\.io\/[^?#]*?([a-z]+)\.js/.exec((e && e.filename) || ''); if (d) { duoEv('duo_eklenti_hata'); duoEv('duo_hata_' + d[1]); window.removeEventListener('error', hataDinle); } }); } catch (e) { } // eklenti hatas\u0131: sayfa ba\u015f\u0131na bir kez, hangi dosya (duo_hata_kart\u2026). Dosya ad\u0131 ancak <script crossorigin="anonymous"> ile gelir; yoksa taray\u0131c\u0131 "Script error." der (2026-12-22)
 function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 var SVG_ARTI = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
 var SVG_KALP = '<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3l-7.3-7.4a4.6 4.6 0 0 1 6.5-6.6l.8.8.8-.8a4.6 4.6 0 0 1 6.5 6.6z"/></svg>';
