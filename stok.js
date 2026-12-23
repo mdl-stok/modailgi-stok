@@ -93,6 +93,7 @@ return Math.round(h);
 function yerlestir() { if (!TEL || !TEL.matches) { pn.style.top = pn.style.maxHeight = ''; return; } var h = altBosluk(), y = window.innerHeight - h; pn.style.top = Math.round(y / 2) + 'px'; pn.style.maxHeight = Math.max(240, Math.round(Math.min(y - 32, window.innerHeight * 0.85))) + 'px'; }
 function ac() { duoEv('duo_stok_ac'); if (kucukResim && !img.getAttribute('src')) img.src = kucukResim; donus = document.activeElement; ort.hidden = pn.hidden = false; yerlestir(); document.body.classList.add('dms-kilit'); var s = secili(); goster(s && dugmeler[s] ? s : aktif); requestAnimationFrame(function () { ort.classList.add('dms-ac'); pn.classList.add('dms-ac'); }); pn.focus(); }
 function kapa() { ort.classList.remove('dms-ac'); pn.classList.remove('dms-ac'); document.body.classList.remove('dms-kilit'); setTimeout(function () { ort.hidden = pn.hidden = true; }, 260); if (donus && donus.focus) donus.focus(); }
+a.addEventListener('touchend', function (e) { e.stopPropagation(); }, { passive: true });
 a.addEventListener('click', ac); kp.addEventListener('click', kapa); ort.addEventListener('click', kapa);
 pn.addEventListener('keydown', function (e) {
 if (e.key === 'Escape') { kapa(); return; }
