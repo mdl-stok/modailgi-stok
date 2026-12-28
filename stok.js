@@ -18,7 +18,7 @@ var ozel = document.getElementById('liTabOzellikler'); if (!ozel || document.get
 var magazalar = Object.keys(d); if (!magazalar.length) return;
 var stokBeden = {}; magazalar.forEach(function (m) { d[m].forEach(function (b) { stokBeden[b] = 1; }); });
 var st = el('style'); st.textContent =
-'#dmsTab{list-style:none;border-bottom:1px solid #ececec}#dmsTab>a{display:block;position:relative;padding:15px 0;font-size:14px;line-height:20px;font-weight:700;text-transform:uppercase;color:#000;text-decoration:none;cursor:pointer}' +
+'#dmsTab{float:left;width:100%;box-sizing:border-box;list-style:none;border-bottom:1px solid #ececec}#dmsTab>a{display:block;position:relative;padding:15px 0;font-size:14px;line-height:20px;font-weight:700;text-transform:uppercase;color:#000;text-decoration:none;cursor:pointer}' +
 '#dmsTab>a:after{content:"";float:right;width:7px;height:7px;margin:6px 5px 0 0;border:solid #000;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}#dmsTab>a:focus-visible{outline:1px solid #000;outline-offset:2px}' +
 '.dms-ort{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:2147483646;opacity:0;transition:opacity .25s}.dms-ort.dms-ac{opacity:1}' +
 '.dms-pn{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:100%;background:#fff;color:#000;z-index:2147483647;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease;font-family:Karla,sans-serif;font-size:12.8px;font-weight:400;line-height:1.5;box-sizing:border-box;-webkit-font-smoothing:antialiased}.dms-pn.dms-ac{transform:none}' +
@@ -35,7 +35,7 @@ var st = el('style'); st.textContent =
 '.dms-alt{padding:16px 24px 24px;border-top:1px solid #ececec}.dms-sec{width:100%;height:42px;border:0;border-radius:0;background:#000;color:#fff;font-size:15px;font-weight:300;cursor:pointer}.dms-sec:disabled{background:#c8c8c8;cursor:default}' +
 '.dms-pn:focus{outline:none}body.dms-kilit{overflow:hidden}@media (max-width:600px){.dms-pn{top:50%;bottom:auto;left:16px;right:16px;width:auto;max-width:none;max-height:85vh;max-height:85dvh;opacity:0;transform:translateY(-48%);transition:opacity .2s,transform .2s}.dms-pn.dms-ac{opacity:1;transform:translateY(-50%)}.dms-ic{flex:1 1 auto;min-height:0}.dms-ust{padding:16px}.dms-ic{padding:16px}.dms-alt{padding:12px 16px 16px}}'; // telefonda ekranı kaplamayan, ortada köşeli pencere (içerik kadar yükseklik, en fazla ekranın %85'i)
 document.head.appendChild(st);
-var li = el('li'); li.id = 'dmsTab';
+var li = el('div'); li.id = 'dmsTab'; li.setAttribute('role', 'listitem');
 var a = el('a', '', 'Mağaza Stok Durumu'); a.href = 'javascript:void(0);'; a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog'); a.setAttribute('aria-controls', 'dmsPanel');
 li.appendChild(a); ozel.parentNode.insertBefore(li, ozel.nextSibling);
 var ort = el('div', 'dms-ort'), pn = el('div', 'dms-pn'); pn.id = 'dmsPanel'; pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-modal', 'true'); pn.setAttribute('aria-labelledby', 'dmsBas'); pn.tabIndex = -1; ort.hidden = pn.hidden = true;
